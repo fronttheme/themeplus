@@ -8,7 +8,7 @@ Build powerful theme options panels with a beautiful React UI — no bloat, no p
 [![WordPress](https://img.shields.io/badge/WordPress-6.8%2B-blue?logo=wordpress)](https://wordpress.org)
 [![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?logo=php)](https://php.net)
 [![License](https://img.shields.io/badge/License-GPL--2.0--or--later-green)](./LICENSE)
-[![Version](https://img.shields.io/badge/Version-1.1.0-orange)](https://github.com/fronttheme/themeplus/releases)
+[![Version](https://img.shields.io/badge/Version-1.1.1-orange)](https://github.com/fronttheme/themeplus/releases)
 
 [Features](#-features) · [Field Types](#-field-types) · [Installation](#-installation) · [Usage](#-usage) · [White-label](#-white-label) · [Conditional Logic](#-conditional-logic) · [REST API](#-rest-api) · [Contributing](#-contributing)
 

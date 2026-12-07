@@ -13,6 +13,23 @@ import useScrollbar from '../../hooks/useScrollbar'; // Scrollbar custom hook
 import Button from "./Button";
 
 /**
+ * Plain text used to search an option.
+ * Text labels are searched as they are; other labels (such as JSX with an icon)
+ * are searched by their value.
+ */
+function getSearchText(option, label, value) {
+  if (typeof option.searchText === 'string') {
+    return option.searchText.toLowerCase();
+  }
+
+  if (typeof label === 'string' || typeof label === 'number') {
+    return String(label).toLowerCase();
+  }
+
+  return String(value).toLowerCase();
+}
+
+/**
  * Normalize options to consistent format
  */
 function normalizeOptions(options) {
@@ -22,12 +39,13 @@ function normalizeOptions(options) {
   if (Array.isArray(options)) {
     return options.map(option => {
       if (typeof option === 'object' && option !== null) {
-        return {
-          value: option.value ?? option,
-          label: option.label ?? option.value ?? option,
-        };
+        const value = option.value ?? option;
+        const label = option.label ?? value;
+
+        return {value, label, searchText: getSearchText(option, label, value)};
       }
-      return {value: option, label: String(option)};
+
+      return {value: option, label: String(option), searchText: String(option).toLowerCase()};
     });
   }
 
@@ -36,6 +54,7 @@ function normalizeOptions(options) {
     return Object.entries(options).map(([value, label]) => ({
       value,
       label: String(label),
+      searchText: String(label).toLowerCase(),
     }));
   }
 
@@ -71,18 +90,18 @@ function Select({
                   size = 'default',
                   maxHeight = 320, // 8 options × 40px
                 }) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [focusedIndex, setFocusedIndex] = useState(-1);
-  const [typeaheadQuery, setTypeaheadQuery] = useState('');
+  const [isOpen, setIsOpen]                     = useState(false);
+  const [searchQuery, setSearchQuery]           = useState('');
+  const [focusedIndex, setFocusedIndex]         = useState(-1);
+  const [typeaheadQuery, setTypeaheadQuery]     = useState('');
   const [typeaheadTimeout, setTypeaheadTimeout] = useState(null);
   const [dropdownPosition, setDropdownPosition] = useState('bottom'); // 'top' or 'bottom'
 
-  const selectRef = useRef(null);
-  const dropdownRef = useRef(null);
+  const selectRef      = useRef(null);
+  const dropdownRef    = useRef(null);
   const searchInputRef = useRef(null);
-  const buttonRef = useRef(null);
-  const optionRefs = useRef([]);
+  const buttonRef      = useRef(null);
+  const optionRefs     = useRef([]);
 
   // Scrollbar hook
   const {scrollRef: listRef, scrollbarClass} = useScrollbar({
@@ -105,7 +124,7 @@ function Select({
   // Filter options by search query
   const filteredOptions = searchQuery
     ? normalizedOptions.filter(option =>
-      option.label.toLowerCase().includes(searchQuery.toLowerCase())
+      option.searchText.includes(searchQuery.toLowerCase())
     )
     : normalizedOptions;
 
@@ -130,7 +149,7 @@ function Select({
   const calculateDropdownPosition = useCallback(() => {
     if (!selectRef.current) return 'bottom';
 
-    const buttonRect = selectRef.current.getBoundingClientRect();
+    const buttonRect     = selectRef.current.getBoundingClientRect();
     const dropdownHeight = maxHeight + (shouldShowSearch ? 48 : 0); // Add search height if present
 
     const spaceBelow = window.innerHeight - buttonRect.bottom;
@@ -307,7 +326,7 @@ function Select({
 
           // Find matching option
           const matchIndex = filteredOptions.findIndex(option =>
-            option.label.toLowerCase().startsWith(newQuery)
+            option.searchText.startsWith(newQuery)
           );
 
           if (matchIndex >= 0) {
@@ -420,7 +439,6 @@ function Select({
         disabled={disabled}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
-        aria-labelledby="select-label"
       >
         {multiple ? (
           <div className="tpo-select__badges">

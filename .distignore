@@ -32,8 +32,9 @@ webpack.config.js
 
 # Documentation (WordPress uses readme.txt, not .md files)
 README.md
-CONTRIBUTING.md
+CHANGELOG.md
 SECURITY.md
+CONTRIBUTING.md
 
 # Screenshots
 screenshots/

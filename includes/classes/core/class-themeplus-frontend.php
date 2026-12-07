@@ -13,13 +13,21 @@ if (!defined('ABSPATH')) {
 class ThemePlus_Frontend {
 
   /**
-   * System/standard fonts — never enqueued
+   * System and generic font names, never requested from Google.
    */
   private static array $system_fonts = [
     'Arial', 'Arial Black', 'Comic Sans MS', 'Courier New',
     'Georgia', 'Helvetica', 'Impact', 'Lucida Console',
     'Tahoma', 'Times New Roman', 'Trebuchet MS', 'Verdana',
+    'system-ui', '-apple-system', 'BlinkMacSystemFont',
+    'sans-serif', 'serif', 'monospace',
   ];
+
+  /**
+   * Every weight from 100 to 900, upright and italic.
+   * Google returns only the styles a font has.
+   */
+  private const FONT_STYLES = '100,100italic,200,200italic,300,300italic,400,400italic,500,500italic,600,600italic,700,700italic,800,800italic,900,900italic';
 
   /**
    * Initialize frontend hooks
@@ -34,81 +42,60 @@ class ThemePlus_Frontend {
   public static function enqueue_google_fonts(): void {
     $options    = ThemePlus_Settings::get_all_options();
     $all_fields = ThemePlus_Config::get_all_fields();
-    $font_map   = [];
+    $families   = [];
 
-    // Get custom font names to exclude
+    // Names are compared in lowercase, so "arial" and "Arial" match.
+    $system_fonts      = array_map('strtolower', self::$system_fonts);
     $custom_font_names = array_map(
       'strtolower',
       ThemePlus_Custom_Fonts_Manager::instance()->get_font_names()
     );
 
     foreach ($all_fields as $field) {
-      if ($field['type'] !== 'typography')
+      if ($field['type'] !== 'typography') {
         continue;
-
-      $value = $options[$field['id']] ?? [];
-      if (empty($value['font-family']))
-        continue;
-
-      $family = $value['font-family'];
-
-      // Skip system fonts
-      if (in_array($family, self::$system_fonts, true))
-        continue;
-
-      // Skip custom uploaded fonts
-      if (in_array(strtolower($family), $custom_font_names, true))
-        continue;
-
-      $weight  = $value['font-weight'] ?? '400';
-      $subsets = $value['subsets'] ?? ['latin'];
-
-      if (!isset($font_map[$family])) {
-        $font_map[$family] = ['weights' => [], 'subsets' => []];
       }
 
-      $font_map[$family]['weights'][] = $weight;
-      $font_map[$family]['subsets']   = array_unique(
-        array_merge($font_map[$family]['subsets'], (array)$subsets)
-      );
+      $family = $options[$field['id']]['font-family'] ?? '';
+      $name   = strtolower($family);
+
+      // Skip empty values, system fonts and custom uploaded fonts.
+      if ($family === '' || in_array($name, $system_fonts, true) || in_array($name, $custom_font_names, true)) {
+        continue;
+      }
+
+      $families[] = $family;
     }
 
-    if (empty($font_map))
+    // The same font chosen in several fields is requested once.
+    $families = array_unique($families);
+
+    if (empty($families)) {
       return;
+    }
 
     wp_enqueue_style(
       'themeplus-google-fonts',
-      self::build_google_fonts_url($font_map),
+      self::build_google_fonts_url($families),
       [],
       null // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- External Google Fonts URL; versioning is handled remotely, appending a local version parameter is not appropriate.
     );
   }
 
   /**
-   * Build Google Fonts URL from font map
+   * Builds one Google Fonts URL for all families, with every weight and italic.
+   *
+   * @param string[] $families Font family names.
    */
-  private static function build_google_fonts_url(array $font_map): string {
-    $families = [];
+  private static function build_google_fonts_url(array $families): string {
+    $requests = [];
 
-    foreach ($font_map as $family => $data) {
-      // Deduplicate and sort weights
-      $weights = array_values(
-        array_unique(
-          array_merge(
-            $data['weights'],
-            ['400', '700'] // always include these
-          )
-        )
-      );
-      sort($weights);
-
-      $families[] = 'family=' . urlencode($family)
-        . ':wght@' . implode(';', $weights);
+    foreach ($families as $family) {
+      $requests[] = urlencode($family) . ':' . self::FONT_STYLES;
     }
 
-    return 'https://fonts.googleapis.com/css2?'
-      . implode('&', $families)
-      . '&display=swap';
+    // The css API skips the styles a font does not have and separates fonts with "|".
+    return 'https://fonts.googleapis.com/css?family=' . implode('|', $requests) . '&display=swap';
   }
 
 }

@@ -5,7 +5,7 @@
  */
 
 import {__} from '@wordpress/i18n';
-import {useState} from '@wordpress/element';
+import {useState, useRef} from '@wordpress/element';
 import Button from "../Common/Button";
 
 function ShortcodeField({
@@ -16,23 +16,39 @@ function ShortcodeField({
                           placeholder = '[my-shortcode]',
                           help = '',
                         }) {
-  const [pasted, setPasted] = useState(false);
+  const [pasted, setPasted]             = useState(false);
+  const [pasteBlocked, setPasteBlocked] = useState(false);
+  const inputRef                        = useRef(null);
 
   /**
-   * Paste from clipboard
+   * Focuses the input and shows the keyboard shortcut instead.
+   */
+  const showManualPaste = () => {
+    setPasteBlocked(true);
+    inputRef.current?.focus();
+  };
+
+  /**
+   * Paste from clipboard. The clipboard API exists only on HTTPS pages and localhost.
    */
   const handlePaste = async () => {
+    if (!navigator.clipboard?.readText) {
+      showManualPaste();
+      return;
+    }
+
     try {
       const text = await navigator.clipboard.readText();
+
       if (text) {
         onChange(text);
+        setPasteBlocked(false);
         setPasted(true);
         setTimeout(() => setPasted(false), 2000);
       }
-    } catch (err) {
-      console.error('Failed to paste:', err);
-      // Fallback: show an alert if clipboard API fails
-      alert(__('Clipboard access denied. Please paste manually (Ctrl+V or Cmd+V).', 'themeplus'));
+    } catch (error) {
+      // The user or the browser denied clipboard access.
+      showManualPaste();
     }
   };
 
@@ -51,10 +67,14 @@ function ShortcodeField({
           <input
             id={id}
             name={id}
+            ref={inputRef}
             type="text"
             className="tpo-shortcode__input tpo-field-has-btn__input"
             value={value || ''}
-            onChange={(e) => onChange(e.target.value)}
+            onChange={(e) => {
+              onChange(e.target.value);
+              setPasteBlocked(false);
+            }}
             placeholder={placeholder}
             autoComplete="off"
           />
@@ -76,6 +96,12 @@ function ShortcodeField({
           </Button>
         </div>
       </div>
+
+      {pasteBlocked && (
+        <div className="tpo-field__help" role="status">
+          {__('Paste with Ctrl+V (Cmd+V on Mac).', 'themeplus')}
+        </div>
+      )}
 
       {help && (
         <div className="tpo-field__help">

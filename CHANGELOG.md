@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.1.1] — December 2026
+
+### Fixed
+- Fix: Typography fields load every weight and italic of the chosen Google Font, so bold, semibold and italic text use real font files
+- Fix: Generic and system font names, such as `system-ui` and `sans-serif`, are no longer requested from Google Fonts
+- Fix: Searching a select field whose options have icon labels no longer blanks the options page
+- Fix: The Paste button shows a Ctrl+V hint where the browser blocks clipboard access, such as on HTTP sites
+
+---
+
 ## [1.1.0] — November 2026
 
 ### Fixed
@@ -78,3 +88,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 [1.0.0]: https://github.com/fronttheme/themeplus/releases/tag/v1.0.0
 [1.1.0]: https://github.com/fronttheme/themeplus/releases/tag/v1.1.0
+[1.1.1]: https://github.com/fronttheme/themeplus/releases/tag/v1.1.1

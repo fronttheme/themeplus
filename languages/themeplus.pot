@@ -2,14 +2,14 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: ThemePlus 1.1.0\n"
+"Project-Id-Version: ThemePlus 1.1.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/themeplus\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-12T16:41:15+00:00\n"
+"POT-Creation-Date: 2026-12-07T17:54:49+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: themeplus\n"
@@ -446,11 +446,11 @@ msgstr ""
 msgid "Try searching by field name"
 msgstr ""
 
-#: src/js/admin/components/Common/Select.jsx:64
+#: src/js/admin/components/Common/Select.jsx:83
 msgid "Select..."
 msgstr ""
 
-#: src/js/admin/components/Common/Select.jsx:438
+#: src/js/admin/components/Common/Select.jsx:456
 #: src/js/admin/components/Fields/IconField.jsx:103
 #: src/js/admin/components/Fields/ImageField.jsx:94
 #: src/js/admin/components/Fields/RepeaterField.jsx:56
@@ -461,35 +461,35 @@ msgstr ""
 msgid "Remove"
 msgstr ""
 
-#: src/js/admin/components/Common/Select.jsx:461
+#: src/js/admin/components/Common/Select.jsx:479
 msgid "Clear selection"
 msgstr ""
 
-#: src/js/admin/components/Common/Select.jsx:485
+#: src/js/admin/components/Common/Select.jsx:503
 msgid "Search..."
 msgstr ""
 
-#: src/js/admin/components/Common/Select.jsx:492
+#: src/js/admin/components/Common/Select.jsx:510
 msgid "Search options"
 msgstr ""
 
-#: src/js/admin/components/Common/Select.jsx:502
+#: src/js/admin/components/Common/Select.jsx:520
 msgid "Select options"
 msgstr ""
 
-#: src/js/admin/components/Common/Select.jsx:531
+#: src/js/admin/components/Common/Select.jsx:549
 msgid "No options found"
 msgstr ""
 
-#: src/js/admin/components/Common/Select.jsx:547
+#: src/js/admin/components/Common/Select.jsx:565
 msgid "Select All"
 msgstr ""
 
-#: src/js/admin/components/Common/Select.jsx:553
+#: src/js/admin/components/Common/Select.jsx:571
 msgid "Deselect All"
 msgstr ""
 
-#: src/js/admin/components/Common/Select.jsx:561
+#: src/js/admin/components/Common/Select.jsx:579
 #: src/js/admin/components/Fields/DatePickerField.jsx:135
 msgid "Done"
 msgstr ""
@@ -965,20 +965,20 @@ msgstr ""
 msgid "No items yet. Click the button above to add one."
 msgstr ""
 
-#: src/js/admin/components/Fields/ShortcodeField.jsx:35
-msgid "Clipboard access denied. Please paste manually (Ctrl+V or Cmd+V)."
-msgstr ""
-
-#: src/js/admin/components/Fields/ShortcodeField.jsx:64
+#: src/js/admin/components/Fields/ShortcodeField.jsx:84
 msgid "Paste from clipboard"
 msgstr ""
 
-#: src/js/admin/components/Fields/ShortcodeField.jsx:68
+#: src/js/admin/components/Fields/ShortcodeField.jsx:88
 msgid "Pasted!"
 msgstr ""
 
-#: src/js/admin/components/Fields/ShortcodeField.jsx:73
+#: src/js/admin/components/Fields/ShortcodeField.jsx:93
 msgid "Paste"
+msgstr ""
+
+#: src/js/admin/components/Fields/ShortcodeField.jsx:102
+msgid "Paste with Ctrl+V (Cmd+V on Mac)."
 msgstr ""
 
 #: src/js/admin/components/Fields/SocialMediaField.jsx:125

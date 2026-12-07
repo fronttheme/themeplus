@@ -4,7 +4,7 @@ Tags: theme options, framework, options panel, theme settings, admin panel
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -186,7 +186,7 @@ No — intentionally. `false` and `0` are NOT considered empty. Only truly absen
 This plugin can optionally connect to Google Fonts (fonts.googleapis.com) when a Typography field is configured to use a Google Font. The selected font family name is sent to Google's servers to load the font stylesheet.
 
 * Google Fonts is only requested when a typography field value contains a Google Font name — it is never loaded by default
-* No personal data is sent — only font family names and subset preferences
+* No personal data is sent — only font family names
 * Google Privacy Policy: https://policies.google.com/privacy
 * Google Fonts Terms: https://developers.google.com/fonts/terms
 
@@ -204,6 +204,12 @@ To avoid any Google Fonts requests entirely, use only system fonts or upload sel
 8. Dark mode — full dark color scheme matching WordPress admin
 
 == Changelog ==
+
+= 1.1.1 =
+* Fix: Typography fields load every weight and italic of the chosen Google Font, so bold, semibold and italic text use real font files.
+* Fix: Generic and system font names, such as system-ui and sans-serif, are no longer requested from Google Fonts.
+* Fix: Searching a select field whose options have icon labels no longer blanks the options page.
+* Fix: The Paste button shows a Ctrl+V hint where the browser blocks clipboard access, such as on HTTP sites.
 
 = 1.1.0 =
 * Fix: Select, Radio, Button Set and Select Image fields now save options with numeric keys, such as post IDs.
@@ -237,6 +243,9 @@ To avoid any Google Fonts requests entirely, use only system fonts or upload sel
 * Full i18n/l10n support with .pot file
 
 == Upgrade Notice ==
+
+= 1.1.1 =
+Loads every weight of the chosen Google Fonts and fixes a crash when searching select fields.
 
 = 1.1.0 =
 Fixes saving choice fields that use numeric keys. Requires PHP 8.2 or higher.
