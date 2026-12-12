@@ -7,7 +7,7 @@
  * @since 1.0.0
  */
 
-import {__} from '@wordpress/i18n';
+import {__, sprintf} from '@wordpress/i18n';
 import {useState, useEffect} from '@wordpress/element';
 import Modal from '../Common/Modal';
 import Notice from '../Common/Notice';
@@ -755,10 +755,11 @@ function CustomFontUploader({onFontsUpdated}) {
           isOpen={!!deleteConfirm}
           onClose={() => !deleting && setDeleteConfirm(null)}
           title={__('Delete Custom Font', 'themeplus')}
-          message={__(
-            'Are you sure you want to delete "%s"? This action cannot be undone.',
-            'themeplus'
-          ).replace('%s', deleteConfirm.name)}
+          message={sprintf(
+            /* translators: %s: Font family name. */
+            __('Are you sure you want to delete "%s"? This action cannot be undone.', 'themeplus'),
+            deleteConfirm.name
+          )}
           type="confirm"
           onConfirm={deleteFont}
           confirmText={__('Delete', 'themeplus')}

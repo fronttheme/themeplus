@@ -4,7 +4,7 @@ Tags: theme options, framework, options panel, theme settings, admin panel
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.1.1
+Stable tag: 1.1.2
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -205,6 +205,10 @@ To avoid any Google Fonts requests entirely, use only system fonts or upload sel
 
 == Changelog ==
 
+= 1.1.2 =
+* Fix: Copy to Clipboard in Import/Export confirms only after the copy succeeds, and points to Download Settings where the browser blocks clipboard access.
+* Fix: Importing a JSON array is rejected instead of replacing all settings.
+
 = 1.1.1 =
 * Fix: Typography fields load every weight and italic of the chosen Google Font, so bold, semibold and italic text use real font files.
 * Fix: Generic and system font names, such as system-ui and sans-serif, are no longer requested from Google Fonts.
@@ -243,6 +247,9 @@ To avoid any Google Fonts requests entirely, use only system fonts or upload sel
 * Full i18n/l10n support with .pot file
 
 == Upgrade Notice ==
+
+= 1.1.2 =
+Fixes Copy to Clipboard on HTTP sites and guards Import against invalid data.
 
 = 1.1.1 =
 Loads every weight of the chosen Google Fonts and fixes a crash when searching select fields.

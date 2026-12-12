@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.1.2] — December 2026
+
+### Fixed
+- Fix: Copy to Clipboard in Import/Export confirms only after the copy succeeds, and points to Download Settings where the browser blocks clipboard access.
+- Fix: Importing a JSON array is rejected instead of replacing all settings.
+
+---
+
 ## [1.1.1] — December 2026
 
 ### Fixed
@@ -89,3 +97,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 [1.0.0]: https://github.com/fronttheme/themeplus/releases/tag/v1.0.0
 [1.1.0]: https://github.com/fronttheme/themeplus/releases/tag/v1.1.0
 [1.1.1]: https://github.com/fronttheme/themeplus/releases/tag/v1.1.1
+[1.1.2]: https://github.com/fronttheme/themeplus/releases/tag/v1.1.2

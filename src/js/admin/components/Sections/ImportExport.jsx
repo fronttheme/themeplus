@@ -10,7 +10,7 @@ import {useSettings} from '../../context/SettingsContext';
 import apiFetch from '@wordpress/api-fetch';
 
 function ImportExport({showModal}) {
-  const {options, setOptions, saveOptions} = useSettings();
+  const {options} = useSettings();
   const [importing, setImporting] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [importData, setImportData] = useState('');
@@ -80,11 +80,10 @@ function ImportExport({showModal}) {
         try {
           const parsedData = JSON.parse(importData);
 
-          if (typeof parsedData !== 'object' || parsedData === null) {
+          // Settings are saved as one object; an array or a single value is rejected.
+          if (typeof parsedData !== 'object' || parsedData === null || Array.isArray(parsedData)) {
             throw new Error('Invalid data format');
           }
-
-          setOptions(parsedData);
 
           const response = await apiFetch({
             path: '/themeplus/v1/options',
@@ -196,12 +195,21 @@ function ImportExport({showModal}) {
   };
 
   /**
-   * Copy current settings to clipboard
+   * Copy current settings to clipboard.
+   * The clipboard API exists only on HTTPS pages and localhost.
    */
-  const handleCopySettings = () => {
+  const handleCopySettings = async () => {
+    if (!navigator.clipboard?.writeText) {
+      showModal({
+        type: 'warning',
+        title: __('Clipboard not available', 'themeplus'),
+        message: __('Browsers allow clipboard access only on HTTPS sites. Use Download Settings instead.', 'themeplus'),
+      });
+      return;
+    }
+
     try {
-      const jsonData = JSON.stringify(options, null, 2);
-      navigator.clipboard.writeText(jsonData);
+      await navigator.clipboard.writeText(JSON.stringify(options, null, 2));
 
       showModal({
         type: 'success',
@@ -209,12 +217,10 @@ function ImportExport({showModal}) {
         message: __('Settings copied to clipboard!', 'themeplus'),
       });
     } catch (error) {
-      console.error('Copy error:', error);
-
       showModal({
         type: 'error',
         title: __('Error!', 'themeplus'),
-        message: __('Failed to copy settings.', 'themeplus'),
+        message: __('Failed to copy settings. Use Download Settings instead.', 'themeplus'),
       });
     }
   };
