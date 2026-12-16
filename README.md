@@ -8,7 +8,7 @@ Build powerful theme options panels with a beautiful React UI — no bloat, no p
 [![WordPress](https://img.shields.io/badge/WordPress-6.8%2B-blue?logo=wordpress)](https://wordpress.org)
 [![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?logo=php)](https://php.net)
 [![License](https://img.shields.io/badge/License-GPL--2.0--or--later-green)](./LICENSE)
-[![Version](https://img.shields.io/badge/Version-1.1.2-orange)](https://github.com/fronttheme/themeplus/releases)
+[![Version](https://img.shields.io/badge/Version-1.1.3-orange)](https://github.com/fronttheme/themeplus/releases)
 
 [Features](#-features) · [Field Types](#-field-types) · [Installation](#-installation) · [Usage](#-usage) · [White-label](#-white-label) · [Conditional Logic](#-conditional-logic) · [REST API](#-rest-api) · [Contributing](#-contributing)
 
@@ -67,6 +67,9 @@ Every field returns a documented, consistent value. Key shapes:
 |---|---|
 | `image` | `{ id, url, width, height, alt, title }` — empty array when removed |
 | `gallery` | `[{ id, url, alt }, ...]` |
+| `text` | Plain string, single line — all HTML removed |
+| `textarea` | String with the same safe HTML as post content (`wp_kses_post`); line breaks kept |
+| `code_editor` | Raw code string (CSS, JavaScript, HTML) |
 | `border` | `{ width, style, color, radius }` |
 | `spacing` | `{ top, right, bottom, left, unit }` |
 | `dimensions` | `{ width, height, unit }` |
@@ -79,6 +82,8 @@ Every field returns a documented, consistent value. Key shapes:
 | `group` | Single row array keyed by sub-field id |
 | `select` / `radio` / `button_set` | Selected key as a string — numeric keys such as post IDs return `'7435'` |
 | `checkbox` | Array of checked keys as strings |
+
+> **Escape on output.** Sanitizing on save keeps the stored value safe; your theme still escapes for its context. Use `esc_html()` for plain text, `wp_kses_post()` for a textarea with HTML, and `nl2br( wp_kses_post( $value ) )` to show its line breaks.
 
 ### Icon field convention
 

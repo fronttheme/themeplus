@@ -4,7 +4,7 @@ Tags: theme options, framework, options panel, theme settings, admin panel
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.1.2
+Stable tag: 1.1.3
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -42,6 +42,7 @@ Every field has a verified, documented value shape. For example:
 * `social_media` returns an array of `{ platform, url }` rows
 * `repeater` returns an array of row arrays keyed by sub-field id
 * `gradient_picker` returns a complete CSS `linear-gradient()` string
+* `textarea` keeps the same safe HTML as post content (links, inline tags, class, role and aria attributes); `text` stays plain, single-line text
 
 = White-Label Support =
 
@@ -181,6 +182,10 @@ Yes — use `themeplus_add_subsection( 'parent_section_id', [ ...subsection conf
 
 No — intentionally. `false` and `0` are NOT considered empty. Only truly absent values, empty strings, empty arrays, and `null` trigger `empty`. This matches PHP's `empty()` semantics for booleans and integers, which is the least surprising behavior for theme developers.
 
+= Can a textarea field store HTML? =
+
+Yes. Textarea values are saved with `wp_kses_post()`, so links, inline tags and `class`, `role` and `aria-*` attributes are kept, and scripts and event handlers are removed. Escape on output for your context: `wp_kses_post( $value )` for HTML, or `nl2br( wp_kses_post( $value ) )` to show line breaks. Use the Code Editor field for raw HTML or JavaScript.
+
 == External Services ==
 
 This plugin can optionally connect to Google Fonts (fonts.googleapis.com) when a Typography field is configured to use a Google Font. The selected font family name is sent to Google's servers to load the font stylesheet.
@@ -204,6 +209,9 @@ To avoid any Google Fonts requests entirely, use only system fonts or upload sel
 8. Dark mode — full dark color scheme matching WordPress admin
 
 == Changelog ==
+
+= 1.1.3 =
+* Fix: Textarea fields keep safe HTML on save, such as links, icons and class, role and aria attributes, the same HTML allowed in post content.
 
 = 1.1.2 =
 * Fix: Copy to Clipboard in Import/Export confirms only after the copy succeeds, and points to Download Settings where the browser blocks clipboard access.
@@ -247,6 +255,9 @@ To avoid any Google Fonts requests entirely, use only system fonts or upload sel
 * Full i18n/l10n support with .pot file
 
 == Upgrade Notice ==
+
+= 1.1.3 =
+Textarea fields now keep safe HTML when saved. Re-save any textarea option that lost its HTML.
 
 = 1.1.2 =
 Fixes Copy to Clipboard on HTTP sites and guards Import against invalid data.

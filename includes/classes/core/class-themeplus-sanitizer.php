@@ -74,7 +74,8 @@ class ThemePlus_Sanitizer {
         return sanitize_text_field((string)$value);
 
       case 'textarea':
-        return sanitize_textarea_field((string)$value);
+        // Multi-line text that may contain the same safe HTML as post content.
+        return wp_kses_post((string)$value);
 
       case 'number':
       case 'spinner':

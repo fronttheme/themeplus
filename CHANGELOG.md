@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.1.3] — December 2026
+
+### Fixed
+- Fix: Textarea fields keep safe HTML on save, such as links, icons and `class`, `role` and `aria-*` attributes, the same HTML allowed in post content
+
+---
+
 ## [1.1.2] — December 2026
 
 ### Fixed
@@ -98,3 +105,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 [1.1.0]: https://github.com/fronttheme/themeplus/releases/tag/v1.1.0
 [1.1.1]: https://github.com/fronttheme/themeplus/releases/tag/v1.1.1
 [1.1.2]: https://github.com/fronttheme/themeplus/releases/tag/v1.1.2
+[1.1.3]: https://github.com/fronttheme/themeplus/releases/tag/v1.1.3
