@@ -5,7 +5,7 @@
  * File: src/js/admin/services/GoogleFontsService.js
  */
 
-const CACHE_KEY = 'themeplus_google_fonts';
+const CACHE_KEY = 'themeplus_google_fonts_v2';
 const CACHE_DURATION = 7 * 24 * 60 * 60 * 1000; // 7 days
 
 const POPULAR_FONTS = [
@@ -20,9 +20,43 @@ const POPULAR_FONTS = [
   'Barlow', 'Prompt', 'Asap', 'Varela Round', 'Inter', 'DM Sans', 'Manrope',
 ];
 
+/**
+ * The css2 axis part for a font's variants, e.g. "ital,wght@0,400;0,700;1,400".
+ * "regular" and "italic" are weight 400; a variant ending in "italic" is the italic style.
+ */
+function buildAxes(variants) {
+  const upright = [];
+  const italic = [];
+
+  for (const variant of variants) {
+    const weight = parseInt(variant, 10) || 400;
+
+    if (variant.endsWith('italic')) {
+      italic.push(weight);
+    } else {
+      upright.push(weight);
+    }
+  }
+
+  upright.sort((a, b) => a - b);
+  italic.sort((a, b) => a - b);
+
+  if (italic.length === 0) {
+    return `wght@${upright.join(';')}`;
+  }
+
+  const tuples = [
+    ...upright.map(weight => `0,${weight}`),
+    ...italic.map(weight => `1,${weight}`),
+  ];
+
+  return `ital,wght@${tuples.join(';')}`;
+}
+
 class GoogleFontsService {
   constructor() {
     this.fonts = [];
+    this.variants = {};
     this.loading = false;
     this.loadedFonts = new Set();
   }
@@ -33,10 +67,9 @@ class GoogleFontsService {
       if (!cached) return null;
 
       const data = JSON.parse(cached);
-      const now = Date.now();
 
-      if (now - data.timestamp < CACHE_DURATION) {
-        return data.fonts;
+      if (Date.now() - data.timestamp < CACHE_DURATION) {
+        return data.items;
       }
 
       localStorage.removeItem(CACHE_KEY);
@@ -46,23 +79,23 @@ class GoogleFontsService {
     }
   }
 
-  cacheFonts(fonts) {
+  cacheFonts(items) {
     try {
-      const data = {
-        fonts: fonts,
-        timestamp: Date.now(),
-      };
-      localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+      localStorage.setItem(CACHE_KEY, JSON.stringify({items, timestamp: Date.now()}));
     } catch (error) {
-      // Silent fail
+      // Storage full or blocked: the list is fetched again next time.
     }
   }
 
+  /**
+   * Fonts as [{family, variants}]. The popular fonts fallback has no variants.
+   */
   async fetchFromJSON() {
+    const fallback = POPULAR_FONTS.map(family => ({family, variants: []}));
     const jsonUrl = window.themePlusData?.googleFontsUrl;
 
     if (!jsonUrl) {
-      return POPULAR_FONTS;
+      return fallback;
     }
 
     try {
@@ -74,14 +107,25 @@ class GoogleFontsService {
 
       const data = await response.json();
 
-      // Handle both trimmed format [{family, variants, category}]
-      // and raw API format {items: [...]}
+      // Plain array of fonts, or Google's API format with an "items" key.
       const items = Array.isArray(data) ? data : data.items;
 
-      return items.map(item => item.family);
+      return items.map(item => ({family: item.family, variants: item.variants ?? []}));
     } catch (error) {
       console.warn('Google Fonts JSON failed, using fallback:', error);
-      return POPULAR_FONTS;
+      return fallback;
+    }
+  }
+
+  /**
+   * Stores the family names for the picker and each font's variants for previews.
+   */
+  setFonts(items) {
+    this.fonts = items.map(item => item.family);
+    this.variants = {};
+
+    for (const item of items) {
+      this.variants[item.family] = item.variants;
     }
   }
 
@@ -95,17 +139,16 @@ class GoogleFontsService {
 
     const cached = this.getCachedFonts();
     if (cached) {
-      this.fonts = cached;
+      this.setFonts(cached);
       return this.fonts;
     }
 
     this.loading = true;
 
     try {
-      this.fonts = await this.fetchFromJSON();
-      this.cacheFonts(this.fonts);
-    } catch (error) {
-      this.fonts = POPULAR_FONTS;
+      const items = await this.fetchFromJSON();
+      this.setFonts(items);
+      this.cacheFonts(items);
     } finally {
       this.loading = false;
     }
@@ -120,35 +163,32 @@ class GoogleFontsService {
     return await this.loadFonts();
   }
 
-  loadFontPreview(fontFamily, subsets = ['latin']) {
-    const fontKey = `${fontFamily}-${Array.isArray(subsets) ? subsets.join(',') : 'latin'}`;
-
-    if (this.loadedFonts.has(fontKey)) {
+  /**
+   * Loads a font for the picker preview, with every weight and style it has.
+   */
+  loadFontPreview(fontFamily) {
+    if (this.loadedFonts.has(fontFamily)) {
       return;
     }
 
+    const variants = this.variants[fontFamily] ?? [];
+    const axes = variants.length > 0 ? `:${buildAxes(variants)}` : '';
+    const fontUrl = `https://fonts.googleapis.com/css2?family=${fontFamily.replace(/\s+/g, '+')}${axes}&display=swap`;
     const linkId = `google-font-${fontFamily.replace(/\s+/g, '-').toLowerCase()}`;
-    const fontName = fontFamily.replace(/\s+/g, '+');
-    const subsetsParam = Array.isArray(subsets) && subsets.length > 0
-      ? `&subset=${subsets.join(',')}`
-      : '';
-
-    const fontUrl = `https://fonts.googleapis.com/css2?family=${fontName}:wght@300;400;500;600;700&display=swap${subsetsParam}`;
 
     const existingLink = document.getElementById(linkId);
+
     if (existingLink) {
       existingLink.href = fontUrl;
-      this.loadedFonts.add(fontKey);
-      return;
+    } else {
+      const link = document.createElement('link');
+      link.id = linkId;
+      link.rel = 'stylesheet';
+      link.href = fontUrl;
+      document.head.appendChild(link);
     }
 
-    const link = document.createElement('link');
-    link.id = linkId;
-    link.rel = 'stylesheet';
-    link.href = fontUrl;
-
-    document.head.appendChild(link);
-    this.loadedFonts.add(fontKey);
+    this.loadedFonts.add(fontFamily);
   }
 
   clearCache() {

@@ -24,10 +24,9 @@ class ThemePlus_Frontend {
   ];
 
   /**
-   * Every weight from 100 to 900, upright and italic.
-   * Google returns only the styles a font has.
+   * Google Fonts list shipped with the plugin, relative to the plugin folder.
    */
-  private const FONT_STYLES = '100,100italic,200,200italic,300,300italic,400,400italic,500,500italic,600,600italic,700,700italic,800,800italic,900,900italic';
+  private const FONTS_JSON = 'assets/data/google-fonts.json';
 
   /**
    * Initialize frontend hooks
@@ -74,28 +73,121 @@ class ThemePlus_Frontend {
       return;
     }
 
+    // The URL is cached, so the fonts list is read only when the chosen fonts or the plugin version change.
+    $cache_key = 'themeplus_fonts_url_' . md5(implode('|', $families) . THEMEPLUS_VERSION);
+    $font_url  = get_transient($cache_key);
+
+    if ($font_url === false) {
+      $font_url = self::build_google_fonts_url($families);
+      set_transient($cache_key, $font_url, MONTH_IN_SECONDS);
+    }
+
+    if ($font_url === '') {
+      return;
+    }
+
     wp_enqueue_style(
       'themeplus-google-fonts',
-      self::build_google_fonts_url($families),
+      $font_url,
       [],
       null // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- External Google Fonts URL; versioning is handled remotely, appending a local version parameter is not appropriate.
     );
   }
 
   /**
-   * Builds one Google Fonts URL for all families, with every weight and italic.
+   * Builds one css2 URL for all families, with every weight and style each font has.
    *
    * @param string[] $families Font family names.
+   * @return string The URL, or an empty string when no family is a Google Font.
    */
   private static function build_google_fonts_url(array $families): string {
+    $variants = self::get_font_variants();
     $requests = [];
 
     foreach ($families as $family) {
-      $requests[] = urlencode($family) . ':' . self::FONT_STYLES;
+      // Only fonts in the bundled list are Google Fonts; an unknown name would make Google reject the whole URL.
+      if (empty($variants[$family])) {
+        continue;
+      }
+
+      $requests[] = 'family=' . urlencode($family) . ':' . self::build_axes($variants[$family]);
     }
 
-    // The css API skips the styles a font does not have and separates fonts with "|".
-    return 'https://fonts.googleapis.com/css?family=' . implode('|', $requests) . '&display=swap';
+    if (empty($requests)) {
+      return '';
+    }
+
+    return 'https://fonts.googleapis.com/css2?' . implode('&', $requests) . '&display=swap';
+  }
+
+  /**
+   * Variants of every font in the bundled list, keyed by family name.
+   *
+   * @return array<string, string[]>
+   */
+  private static function get_font_variants(): array {
+    $data = wp_json_file_decode(THEMEPLUS_PATH . self::FONTS_JSON, ['associative' => true]);
+
+    if (!is_array($data)) {
+      return [];
+    }
+
+    // The list is either a plain array of fonts or Google's API format with an "items" key.
+    $items    = $data['items'] ?? $data;
+    $variants = [];
+
+    foreach ($items as $item) {
+      if (isset($item['family'], $item['variants'])) {
+        $variants[$item['family']] = $item['variants'];
+      }
+    }
+
+    return $variants;
+  }
+
+  /**
+   * The css2 axis part for a font's variants, e.g. "ital,wght@0,400;0,700;1,400".
+   *
+   * @param string[] $variants Variants from the fonts list, such as "regular", "700" or "700italic".
+   */
+  private static function build_axes(array $variants): string {
+    $upright = [];
+    $italic  = [];
+
+    foreach ($variants as $variant) {
+      // (int) reads the leading digits: "700italic" becomes 700, "regular" and "italic" become 0.
+      $weight = (int)$variant;
+
+      if ($weight === 0) {
+        $weight = 400;
+      }
+
+      if (str_ends_with($variant, 'italic')) {
+        $italic[] = $weight;
+      } else {
+        $upright[] = $weight;
+      }
+    }
+
+    sort($upright);
+    sort($italic);
+
+    if (empty($italic)) {
+      return 'wght@' . implode(';', $upright);
+    }
+
+    // css2 lists upright tuples (0,weight) first, then italic tuples (1,weight), each in ascending order.
+    $tuples = [];
+
+    foreach ($upright as $weight) {
+      $tuples[] = '0,' . $weight;
+    }
+
+    foreach ($italic as $weight) {
+      $tuples[] = '1,' . $weight;
+    }
+
+    return 'ital,wght@' . implode(';', $tuples);
   }
 
 }

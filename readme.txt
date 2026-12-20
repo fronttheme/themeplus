@@ -2,9 +2,9 @@
 Contributors: farukahmed
 Tags: theme options, framework, options panel, theme settings, admin panel
 Requires at least: 6.8
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.1.3
+Stable tag: 1.1.4
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -209,6 +209,10 @@ To avoid any Google Fonts requests entirely, use only system fonts or upload sel
 8. Dark mode — full dark color scheme matching WordPress admin
 
 == Changelog ==
+
+= 1.1.4 =
+* Change: Google Fonts load through the css2 API with exactly the weights and styles each font has, so variable fonts use one file for all weights.
+* Fix: The Typography picker preview loads fonts that lack some weights, such as DM Serif Display.
 
 = 1.1.3 =
 * Fix: Textarea fields keep safe HTML on save, such as links, icons and class, role and aria attributes, the same HTML allowed in post content.

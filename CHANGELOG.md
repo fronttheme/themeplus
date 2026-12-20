@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.1.4] — December 2026
+
+### Changed
+- Change: Google Fonts load through the css2 API with exactly the weights and styles each font has, so variable fonts use one file for all weights.
+
+### Fixed
+- Fix: The Typography picker preview loads fonts that lack some weights, such as DM Serif Display.
+
+---
+
 ## [1.1.3] — December 2026
 
 ### Fixed
@@ -106,3 +116,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 [1.1.1]: https://github.com/fronttheme/themeplus/releases/tag/v1.1.1
 [1.1.2]: https://github.com/fronttheme/themeplus/releases/tag/v1.1.2
 [1.1.3]: https://github.com/fronttheme/themeplus/releases/tag/v1.1.3
+[1.1.4]: https://github.com/fronttheme/themeplus/releases/tag/v1.1.4
