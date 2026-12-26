@@ -55,7 +55,9 @@ class ThemePlus_Frontend {
         continue;
       }
 
-      $family = $options[$field['id']]['font-family'] ?? '';
+      // A field without a saved value uses its default from the theme's config.
+      $value  = $options[$field['id']] ?? ($field['default'] ?? []);
+      $family = is_array($value) ? ($value['font-family'] ?? '') : '';
       $name   = strtolower($family);
 
       // Skip empty values, system fonts and custom uploaded fonts.
@@ -79,7 +81,11 @@ class ThemePlus_Frontend {
 
     if ($font_url === false) {
       $font_url = self::build_google_fonts_url($families);
-      set_transient($cache_key, $font_url, MONTH_IN_SECONDS);
+
+      // Only a working URL is cached, so an empty result is built again on the next page load.
+      if ($font_url !== '') {
+        set_transient($cache_key, $font_url, MONTH_IN_SECONDS);
+      }
     }
 
     if ($font_url === '') {

@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [1.1.5] — December 2026
+
+### Fixed
+- Fix: Typography fields load their default Google Font from the theme's config before Theme Options are saved for the first time.
+- Fix: Google Fonts load again on sites where the font URL could not be built once, for example right after a migration.
+
+---
+
 ## [1.1.4] — December 2026
 
 ### Changed
@@ -117,3 +125,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 [1.1.2]: https://github.com/fronttheme/themeplus/releases/tag/v1.1.2
 [1.1.3]: https://github.com/fronttheme/themeplus/releases/tag/v1.1.3
 [1.1.4]: https://github.com/fronttheme/themeplus/releases/tag/v1.1.4
+[1.1.5]: https://github.com/fronttheme/themeplus/releases/tag/v1.1.5

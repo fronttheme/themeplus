@@ -4,7 +4,7 @@ Tags: theme options, framework, options panel, theme settings, admin panel
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.1.4
+Stable tag: 1.1.5
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -210,6 +210,10 @@ To avoid any Google Fonts requests entirely, use only system fonts or upload sel
 
 == Changelog ==
 
+= 1.1.5 =
+* Fix: Typography fields load their default Google Font from the theme's config before Theme Options are saved for the first time.
+* Fix: Google Fonts load again on sites where the font URL could not be built once, for example right after a migration.
+
 = 1.1.4 =
 * Change: Google Fonts load through the css2 API with exactly the weights and styles each font has, so variable fonts use one file for all weights.
 * Fix: The Typography picker preview loads fonts that lack some weights, such as DM Serif Display.
@@ -259,6 +263,9 @@ To avoid any Google Fonts requests entirely, use only system fonts or upload sel
 * Full i18n/l10n support with .pot file
 
 == Upgrade Notice ==
+
+= 1.1.5 =
+Fixes Google Fonts not loading after a site migration.
 
 = 1.1.3 =
 Textarea fields now keep safe HTML when saved. Re-save any textarea option that lost its HTML.
